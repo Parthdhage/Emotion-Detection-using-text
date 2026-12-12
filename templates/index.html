@@ -65,12 +65,15 @@
 <body>
     <div class="container">
         <h2>Emotion Detector</h2>
+        <p>A text-classification learning demo. A label describes model output, not a mental-health assessment.</p>
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
         <form method="post">
-            <textarea name="text" placeholder="Enter your text..." required></textarea>
+            <label for="text">English sentence</label>
+            <textarea id="text" name="text" maxlength="2000" placeholder="Enter your text..." required>{{ text }}</textarea>
             <input type="submit" value="Detect Emotion">
         </form>
         {% if prediction %}
-            <div class="result">{{ prediction }}</div>
+            <div class="result" role="status">{{ prediction }}</div>
         {% endif %}
     </div>
 </body>
