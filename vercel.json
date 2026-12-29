@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "includeFiles": "{templates/**,*.pkl}",
+      "excludeFiles": "{train.txt,val.txt,test.txt,*.ipynb,tests/**,docs/**,train.py,evaluate.py}",
+      "maxDuration": 30
+    }
+  }
+}

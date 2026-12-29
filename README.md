@@ -37,3 +37,7 @@ See [change notes](docs/CHANGES.md) for a short explanation.
 ## JSON inference API
 
 POST `/predict` with `{"text":"I feel happy today"}` and Content-Type `application/json`. The API shares the form's preprocessing and unknown-vocabulary check. It returns a label rather than an uncalibrated confidence percentage. Validation and test metrics remain those recorded in evaluation.json. Future experiments should compare class weighting and calibration on validation data only.
+
+## Vercel deployment
+
+Import this repository as a Flask project on Vercel. The deployed app uses the committed trusted model artifacts and local templates; training datasets and notebooks are excluded from the function bundle. No database or API key is required. Inference is a learning demo and must not be used for real-world assessments.
