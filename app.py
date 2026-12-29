@@ -24,32 +24,36 @@ def create_app():
         if vector.nnz == 0:
             raise LookupError('No words matched the training vocabulary. Try an English sentence.')
         label = str(encoder.inverse_transform([model.predict(vector)[0]])[0])
-        return label
+        scores = model.predict_proba(vector)[0]
+        labels = encoder.inverse_transform(model.classes_.astype(int))
+        return {'label': label, 'scores': {str(name): float(score) for name, score in zip(labels, scores)}, 'matched_features': int(vector.nnz)}
 
     @app.post('/predict')
     def predict():
         data = request.get_json(silent=True)
         try:
-            label = classify(data.get('text') if isinstance(data, dict) else None)
+            result = classify(data.get('text') if isinstance(data, dict) else None)
         except ValueError as error:
             return jsonify(error=str(error)), 400
         except LookupError as error:
             return jsonify(error=str(error)), 422
-        return jsonify(label=label, note='Dataset-based classification, not a psychological assessment.')
+        return jsonify(**result, note='Dataset-based classification, not a psychological assessment.')
 
     @app.route('/', methods=['GET', 'POST'])
     def index():
         raw_text = request.form.get('text', '') if request.method == 'POST' else ''
         prediction = error = ''
+        details = None
         status = 200
         if request.method == 'POST':
             try:
-                prediction = f'Detected emotion: {classify(raw_text).capitalize()}'
+                details = classify(raw_text)
+                prediction = f"Detected emotion: {details['label'].capitalize()}"
             except ValueError as exc:
                 error, status = str(exc), 400
             except LookupError as exc:
                 error, status = str(exc), 422
-        return render_template('index.html', prediction=prediction, error=error, text=raw_text), status
+        return render_template('index.html', prediction=prediction, error=error, text=raw_text, details=details), status
     return app
 
 app = create_app()
