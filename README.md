@@ -33,3 +33,15 @@ Training uses train.txt only, with 5,000 TF-IDF features and 300 XGBoost estimat
 The model chooses among a fixed set of labels. Sarcasm, mixed emotions, unfamiliar language and domain changes can confuse it. It is not a psychological or medical assessment. Report per-class scores rather than treating overall accuracy as proof that every class works equally well.
 
 See [change notes](docs/CHANGES.md) for a short explanation.
+
+## JSON inference API
+
+POST `/predict` with `{"text":"I feel happy today"}` and Content-Type `application/json`. The API shares the form's preprocessing and unknown-vocabulary check. It returns a label and uncalibrated model scores for all six classes (not probabilities of a person's feelings). Validation and test metrics remain those recorded in evaluation.json. Future experiments should compare class weighting and calibration on validation data only.
+
+## Vercel deployment
+
+Import this repository as a Flask project on Vercel. The deployed app uses the committed trusted model artifacts and local templates; training datasets and notebooks are excluded from the function bundle. No database or API key is required. Inference is a learning demo and must not be used for real-world assessments.
+
+## Interactive showcase
+
+Try example sentences, inspect the six-class score distribution, and review held-out evaluation. The UI uses the same saved classifier and vocabulary as the API, without external services.
